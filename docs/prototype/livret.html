@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Brassins — livret de règles</title>
+<!-- Livret de règles détaillé, à imprimer. Module : lit les constantes du moteur, comme fiche.html.
+     node docs/prototype/pdf.cjs livret  →  brassins-livret.pdf -->
+<style>
+@font-face { font-family: "Alfa Slab One"; src: url(polices/alfa-slab-one-latin-400-normal.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Alfa Slab One"; src: url(polices/alfa-slab-one-latin-ext-400-normal.woff2) format("woff2"); font-weight: 400; unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20AB, U+20AD-20CF; }
+@font-face { font-family: "Barlow"; src: url(polices/barlow-latin-400-normal.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Barlow"; src: url(polices/barlow-latin-500-normal.woff2) format("woff2"); font-weight: 500; }
+@font-face { font-family: "Barlow"; src: url(polices/barlow-latin-600-normal.woff2) format("woff2"); font-weight: 600; }
+@font-face { font-family: "Barlow"; src: url(polices/barlow-latin-ext-400-normal.woff2) format("woff2"); font-weight: 400; unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20AB, U+20AD-20CF; }
+@font-face { font-family: "Barlow"; src: url(polices/barlow-latin-ext-500-normal.woff2) format("woff2"); font-weight: 500; unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20AB, U+20AD-20CF; }
+@font-face { font-family: "Barlow"; src: url(polices/barlow-latin-ext-600-normal.woff2) format("woff2"); font-weight: 600; unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20AB, U+20AD-20CF; }
+@font-face { font-family: "Barlow Condensed"; src: url(polices/barlow-condensed-latin-500-normal.woff2) format("woff2"); font-weight: 500; }
+@font-face { font-family: "Barlow Condensed"; src: url(polices/barlow-condensed-latin-600-normal.woff2) format("woff2"); font-weight: 600; }
+@font-face { font-family: "Barlow Condensed"; src: url(polices/barlow-condensed-latin-700-normal.woff2) format("woff2"); font-weight: 700; }
+@font-face { font-family: "Barlow Condensed"; src: url(polices/barlow-condensed-latin-ext-500-normal.woff2) format("woff2"); font-weight: 500; unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20AB, U+20AD-20CF; }
+@font-face { font-family: "Barlow Condensed"; src: url(polices/barlow-condensed-latin-ext-600-normal.woff2) format("woff2"); font-weight: 600; unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20AB, U+20AD-20CF; }
+@font-face { font-family: "Barlow Condensed"; src: url(polices/barlow-condensed-latin-ext-700-normal.woff2) format("woff2"); font-weight: 700; unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20AB, U+20AD-20CF; }
+
+:root {
+  --creme: #f4e9d4; --creme2: #eadcc0; --encre: #2b1d14; --encre2: #6b5442; --cuivre: #d38b46; --cuivre2: #b56d2e; --orge: #f2c14e; --brique: #c8553d;
+  --display: "Alfa Slab One", Rockwell, Georgia, serif; --num: "Barlow Condensed", "Arial Narrow", sans-serif; --texte: "Barlow", system-ui, sans-serif;
+}
+@page { size: A4; margin: 14mm 14mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: var(--texte); color: var(--encre); margin: 0; font-size: 10.5pt; line-height: 1.38; background: #fff; }
+h1 { font-family: var(--display); font-weight: 400; font-size: 30pt; margin: 0 0 2mm; color: var(--cuivre2); line-height: 1.05; }
+h2 { font-family: var(--display); font-weight: 400; font-size: 17pt; color: var(--cuivre2); margin: 7mm 0 2.5mm; padding-bottom: 1mm; border-bottom: 2px solid var(--encre); break-after: avoid; }
+h3 { font-family: var(--num); font-weight: 700; font-size: 12pt; letter-spacing: .1em; text-transform: uppercase; margin: 4.5mm 0 1.5mm; color: var(--encre2); break-after: avoid; }
+p { margin: 0 0 2.2mm; }
+ul, ol { margin: 0 0 2.5mm; padding-left: 5mm; }
+li { margin-bottom: 1mm; }
+b { font-weight: 600; }
+small, .note { font-size: 9pt; color: var(--encre2); }
+.lead { font-size: 11.5pt; color: var(--encre2); font-style: italic; }
+.page { page-break-after: always; }
+section.faq { break-before: page; }
+.encart, .ex, table, .kv { break-inside: avoid; }
+h2 + p, h3 + p, h3 + ul, h3 + ol { break-before: avoid; }
+.cols { column-count: 2; column-gap: 8mm; }
+.cols > * { break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; font-size: 9.5pt; margin: 1.5mm 0 3mm; break-inside: avoid; }
+th, td { border: 1px solid var(--encre); padding: 1.3mm 2mm; text-align: left; vertical-align: top; }
+th { background: var(--creme2); font-family: var(--num); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: 9pt; }
+td b { font-weight: 600; }
+td.n { text-align: center; font-family: var(--num); font-weight: 700; font-size: 11pt; }
+.pastille { display: inline-block; width: 3.4mm; height: 3.4mm; border-radius: 50%; border: 1.2px solid var(--encre); vertical-align: -0.5mm; margin-right: 1.2mm; }
+.encart { background: var(--creme); border: 1.5px solid var(--encre); border-radius: 3mm; padding: 3mm 4mm; margin: 2.5mm 0 3.5mm; break-inside: avoid; }
+.encart h3 { margin-top: 0; }
+.ex { background: #fffdf7; border-left: 3px solid var(--cuivre); padding: 1.5mm 3mm; margin: 1.5mm 0 2.5mm; font-size: 9.6pt; }
+.ex b { color: var(--cuivre2); }
+.faq p { margin-bottom: 1.2mm; }
+.faq .q { font-weight: 600; margin-top: 2.5mm; }
+.check li { list-style: none; margin-left: -5mm; padding-left: 7mm; position: relative; }
+.check li::before { content: ""; position: absolute; left: 0; top: 1mm; width: 4mm; height: 4mm; border: 1.4px solid var(--encre); border-radius: 1mm; }
+.couv { height: 262mm; display: flex; flex-direction: column; }
+.couv .svg { flex: 1; display: grid; place-items: center; }
+.couv .svg svg { width: 120mm; height: auto; }
+.couv .bas { font-size: 10pt; color: var(--encre2); }
+.sommaire { column-count: 2; column-gap: 8mm; font-size: 10pt; }
+.sommaire div { padding: .8mm 0; border-bottom: 1px dotted #c9b89a; }
+.sommaire b { font-family: var(--num); font-weight: 700; font-size: 11pt; letter-spacing: .04em; margin-right: 2mm; color: var(--cuivre2); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 1mm 4mm; margin: 1mm 0 3mm; }
+.kv b { font-family: var(--num); text-transform: uppercase; letter-spacing: .06em; font-size: 9.5pt; color: var(--encre2); }
+</style>
+</head>
+<body>
+
+<!-- Couverture -->
+<section class="page couv">
+  <div>
+    <h1>Brassins</h1>
+    <p class="lead">Livret de règles · troisième version du prototype · décembre 2026</p>
+  </div>
+  <div class="svg" id="couv"></div>
+  <div class="bas">
+    <p>Pour 2 à 4 joueurs, 45 minutes à une heure et quart. Chacun tient une brasserie artisanale dans le même terroir : récolter, brasser, faire fermenter, livrer les clients, vendre au marché, s'équiper. Le premier à 30 de réputation sonne la fin ; la brasserie qui a le plus de points l'emporte.</p>
+    <p>Les règles de ce livret sont celles du jeu en ligne (thegame.leperelamer.fr), à la virgule. Quand une situation n'est pas couverte, on fait comme le jeu en ligne ferait ; en cas de doute, la table tranche et on note la question pour la suite.</p>
+  </div>
+</section>
+
+<!-- Sommaire et matériel -->
+<section class="page">
+  <h2 style="margin-top:0">Sommaire</h2>
+  <div class="sommaire">
+    <div><b>1</b> Le matériel, et ce qu'il faut imprimer</div>
+    <div><b>2</b> Mise en place</div>
+    <div><b>3</b> Le déroulement d'une saison</div>
+    <div><b>4</b> Les cases du plateau</div>
+    <div><b>5</b> Brasser et faire fermenter</div>
+    <div><b>6</b> Les clients et la Tournée</div>
+    <div><b>7</b> Le Marché aux bières et les prix</div>
+    <div><b>8</b> Le Chantier : équipements et cartes Développement</div>
+    <div><b>9</b> Les cartes Développement, une par une</div>
+    <div><b>10</b> Les événements, saison par saison</div>
+    <div><b>11</b> Les objectifs secrets</div>
+    <div><b>12</b> Les échanges</div>
+    <div><b>13</b> Fin de saison, fin de partie, décompte</div>
+    <div><b>14</b> Questions qui reviennent</div>
+  </div>
+
+  <h2>1. Le matériel</h2>
+  <div class="cols">
+    <div>
+      <h3>À imprimer sur papier (le PDF « prototype »)</h3>
+      <ul class="check">
+        <li><b>Le plateau</b>, une page, en A3 si possible (A4 ça marche, les ronds d'ouvriers sont justes).</li>
+        <li><b>4 plateaux Brasserie</b>, un par joueur, A4.</li>
+        <li><b>Feuilles de marque</b>, une page de 4, une par joueur et par partie.</li>
+        <li><b>45 cartes Client</b> : 44 dans la pioche + la Commande de la mairie à part.</li>
+        <li><b>12 cartes Objectif.</b></li>
+        <li><b>24 cartes Développement</b> (12 types × 2).</li>
+        <li><b>70 cartes Matière</b> : 40 Malt, 30 Houblon.</li>
+      </ul>
+      <p class="note">Les cartes sont au format 63 × 88 mm (Matières en 38 × 52), neuf par page ; dans des protège-cartes avec une carte à jouer derrière, ça se mélange bien. Prévoir des dos : au feutre, une lettre suffit (C, O, D, M).</p>
+    </div>
+    <div>
+      <h3>À imprimer en 3D (dossier <code>pintes/</code>)</h3>
+      <ul class="check">
+        <li><b>Jetons Bière</b> : 24 par style, une forme par style (pinte, tulipe, chope, calice). 12 par style suffisent pour une partie.</li>
+        <li><b>Pièces</b> : 1, 5 et 10 Argent. Pour quatre joueurs : 40 × 1, 30 × 5, 20 × 10 est confortable.</li>
+        <li><b>3 ouvriers et 1 pion Brasserie</b> par joueur, dans la couleur du joueur.</li>
+        <li><b>4 marqueurs de prix</b> (un petit fût par style) et <b>1 marqueur de saison</b>.</li>
+      </ul>
+      <h3>À sortir du tiroir</h3>
+      <ul class="check">
+        <li><b>3 dés</b> à six faces, dont deux de couleurs différentes (météo et événement) et un pour le brassage.</li>
+        <li>De quoi cacher sa main de cartes Matière et Développement : on les tient en main ou derrière un paravent.</li>
+      </ul>
+      <p class="note">Sans impression 3D : des cubes de quatre couleurs pour la bière, de la monnaie de Catane, des meeples et des pions empruntés à un autre jeu font l'affaire.</p>
+    </div>
+  </div>
+
+  <h2>2. Mise en place</h2>
+  <ol>
+    <li>Le plateau au milieu. Les quatre <b>marqueurs de prix</b> sur la case en surbrillance de leur piste (3 Blonde, 5 IPA, 6 Stout, 7 Garde). Le <b>marqueur de saison</b> sur Printemps an 1.</li>
+    <li>Chacun prend un <b>plateau Brasserie</b>, <b>3 ouvriers</b> et son <b>pion Brasserie</b>, posé sur la case 0 de la piste de réputation. Les deux premiers fermenteurs sont ouverts, les deux autres fermés (en pointillé).</li>
+    <li>Chacun reçoit <b>4 Malt, 2 Houblon</b> en cartes, gardées en main, et <b>5 Argent</b>.</li>
+    <li>Mélanger les <b>Objectifs</b> : chacun en pioche 2, en garde 1 face cachée devant lui, remet l'autre sous la pile. Il ne le montrera qu'au décompte.</li>
+    <li>Mélanger les <b>Clients</b> (la Commande de la mairie à part) et en retourner <b>5</b> sur la file, de gauche à droite. La pioche à droite. Mélanger les <b>cartes Développement</b>, pioche face cachée près du Chantier.</li>
+    <li>Tirer au sort le <b>premier joueur</b>. Le joueur qui jouera <b>en dernier</b> à cette première saison avance son pion Brasserie d'une case : il commence avec <b>1 Réputation</b>.</li>
+  </ol>
+</section>
+
+<!-- Saison -->
+<section>
+  <h2>3. Le déroulement d'une saison</h2>
+  <p>La partie se joue en saisons : printemps, été, automne, hiver, et on recommence, trois ans au plus. Chaque saison suit les mêmes étapes.</p>
+
+  <h3>3.1 Les dés</h3>
+  <p>Le premier joueur de la saison lance les deux dés de saison.</p>
+  <ul>
+    <li><b>Dé météo</b> : sur <b>1</b>, mauvaise saison, champs et houblonnières produisent 1 de moins ; sur <b>6</b>, belle saison, 1 de plus ; sur 2 à 5, rien.</li>
+    <li><b>Dé événement</b> : on lit la face dans la colonne de la saison, sur la table du plateau (section 10). L'événement s'applique tout de suite ; certains durent toute la saison, d'autres demandent une décision à chacun.</li>
+  </ul>
+  <p>Les <b>styles en demande</b> ne dépendent pas des dés, ils sont imprimés sous chaque saison du calendrier : Blonde et IPA au printemps et en été, Stout et IPA en automne, Stout et Bière de garde en hiver. Un style en demande rapporte <b>+2 Argent</b> par unité au Marché et <b>+1 Réputation</b> chez un client.</p>
+
+  <h3>3.2 Les brassins mûrs</h3>
+  <p>Rien à faire : les jetons arrivés au stock en fin de saison précédente sont disponibles dès le début de celle-ci.</p>
+
+  <h3>3.3 La pose des ouvriers</h3>
+  <p>Le premier joueur pose <b>un</b> ouvrier sur une case et fait l'action tout de suite. Puis son voisin de gauche, et ainsi de suite. On fait autant de tours de table qu'il faut pour que <b>tous les ouvriers soient posés</b> ; un joueur qui n'en a plus est sauté. Chacun a trois ouvriers, donc trois tours de table, plus un éventuel Saisonnier.</p>
+  <div class="encart">
+    <h3>Ce qu'on peut faire pendant son tour</h3>
+    <ul>
+      <li><b>Brasser</b>, autant de fois qu'on a de fermenteurs libres et de matières, avant ou après la pose : ça ne demande pas d'ouvrier (section 5).</li>
+      <li><b>Jouer une carte Développement</b>, une seule par tour, avant ou après la pose (section 9).</li>
+      <li><b>Servir à la Salle de dégustation</b>, si on l'a, une unité par saison.</li>
+      <li><b>Proposer un échange</b>, une offre par tour (section 12).</li>
+      <li><b>Poser son ouvrier</b> et faire l'action de la case. C'est obligatoire tant qu'on a un ouvrier et une case jouable ; si aucune case n'est jouable, on passe et l'ouvrier est perdu pour la saison.</li>
+    </ul>
+    <p class="note">Le tour s'arrête après la pose : on ne peut pas brasser « après » une fois qu'on a passé la main. Autrement dit : brasse, joue ta carte, propose ton échange, pose, et éventuellement brasse encore avec ce que la pose t'a rapporté, puis passe.</p>
+  </div>
+
+  <h3>3.4 La fin de saison</h3>
+  <p>Quand tous les ouvriers sont posés, dans cet ordre :</p>
+  <ol>
+    <li>Chaque <b>marqueur de prix</b> remonte d'une case vers le prix de base (jamais au-dessus).</li>
+    <li>Les <b>réservations</b> posées la saison précédente expirent.</li>
+    <li>Le <b>client le plus à gauche</b> de la file est défaussé, on décale et on retourne une nouvelle carte à droite.</li>
+    <li>Chacun vérifie son <b>stock</b> : au-delà de <b>6 jetons</b>, le surplus est vendu d'office au Marché (section 7).</li>
+    <li>Chacun <b>fait glisser ses brassins</b> d'une colonne vers la droite sur son plateau Brasserie ; ce qui sort de « prête dans 1 » va au stock, le fermenteur est libre.</li>
+    <li>Qui a la Salle de dégustation gagne <b>1 Réputation</b> si c'est l'hiver.</li>
+    <li>Si un joueur a <b>30 de réputation ou plus</b>, la partie s'arrête ici (section 13). Sinon, tout le monde reprend ses ouvriers, le marqueur de saison avance, et le <b>premier joueur passe au voisin de gauche</b>.</li>
+  </ol>
+  <p class="note">Le stock est compté <b>avant</b> que les brassins sortent : on peut donc commencer une saison avec 8 ou 9 jetons, on a la saison pour les écouler.</p>
+</section>
+
+<!-- Cases -->
+<section>
+  <h2>4. Les cases du plateau</h2>
+  <p>Un rond plein = une place pour un ouvrier, pour la saison. Les cases en pointillé accueillent tout le monde, sans limite.</p>
+  <table>
+    <tr><th>Case</th><th>Places</th><th>Ce qu'on y fait</th></tr>
+    <tr><td><b>Champ d'orge</b> (×2)</td><td class="n">2</td><td>Récolter du <b>Malt</b> : 3 au printemps, 4 en été, 4 en automne, rien l'hiver (case fermée). Plus ou moins 1 selon la météo et les événements. Le <b>second</b> ouvrier posé sur le même champ récolte <b>1 de moins</b> que le premier.</td></tr>
+    <tr><td><b>Houblonnière</b> (×2)</td><td class="n">2</td><td>Récolter du <b>Houblon</b> : 2 au printemps, 2 en été, 4 en automne, rien l'hiver. Mêmes règles que les champs.</td></tr>
+    <tr><td><b>Marché aux matières</b></td><td class="n">1</td><td>Acheter jusqu'à <b>3 cartes Matière</b>, Malt ou Houblon dans la proportion qu'on veut, <b>2 Argent</b> chacune (1 avec la Coopérative, 3 avec le Gel).</td></tr>
+    <tr><td><b>Tournée</b></td><td class="n">∞</td><td>Livrer <b>un client</b> de la file, deux avec le Camion (section 6).</td></tr>
+    <tr><td><b>Marché aux bières</b></td><td class="n">∞</td><td>Vendre autant de jetons qu'on veut, au prix de la piste, unité par unité (section 7).</td></tr>
+    <tr><td><b>Chantier</b></td><td class="n">∞</td><td>Acheter <b>un équipement</b>, ou <b>une ou deux cartes Développement</b> (section 8).</td></tr>
+  </table>
+  <div class="ex"><b>Exemple.</b> Été, météo 6. Le premier ouvrier posé sur un champ d'orge récolte 4 + 1 = 5 Malt ; le second ouvrier posé sur ce même champ, par n'importe qui, en récolte 4. Les deux champs sont indépendants.</div>
+  <p>Une récolte qui tomberait à 0 n'est pas une case jouable : on ne peut pas y poser d'ouvrier pour rien.</p>
+
+  <h2>5. Brasser et faire fermenter</h2>
+  <table>
+    <tr><th>Style</th><th>Malt</th><th>Houblon</th><th>Fermentation</th><th>Prix de base</th><th>Réputation chez un client</th><th>Condition</th></tr>
+    <tbody id="recettes"></tbody>
+  </table>
+  <p>Brasser ne demande pas d'ouvrier et peut se faire plusieurs fois par tour. Il faut :</p>
+  <ol>
+    <li>Les <b>matières</b> de la recette, qu'on défausse (les cartes retournent sous la pioche de leur type).</li>
+    <li>Un <b>fermenteur libre</b> : une ligne vide sur son plateau Brasserie. Deux au départ, jusqu'à quatre avec le Chantier.</li>
+    <li>Pour le Stout, la <b>Touraille</b>, sauf la saison du Brasseur invité.</li>
+  </ol>
+  <p>On lance le <b>dé de brassage</b>. Le brassin fait <b>2 unités</b> (3 avec la Grande cuve) ; sur <b>1</b>, brassin raté, une unité en moins ; sur <b>6</b>, cuvée exceptionnelle, une de plus. On pose autant de jetons du style sur la ligne, dans la colonne de la recette : <b>prête dans 1</b> pour la Blonde, <b>2</b> pour l'IPA et le Stout, <b>3</b> pour la Garde.</p>
+  <p>La <b>première fois</b> qu'on brasse un style de la partie, on le coche sur sa feuille de marque et on gagne <b>1 Réputation</b>.</p>
+  <div class="ex"><b>Exemple.</b> Au printemps de l'an 1, tu brasses une IPA avec la cuve de départ, dé 6 : 3 jetons tulipe en colonne « prête dans 2 ». Fin du printemps, ils glissent en « prête dans 1 ». Fin de l'été, ils sortent au stock. Tu les vends ou tu les livres à partir de l'automne.</div>
+  <p class="note">La Grande cuve s'applique à tous les brassins, quel que soit le fermenteur, dès son achat. Un brassin lancé après l'achat en profite ; un brassin déjà en cours ne change pas.</p>
+</section>
+
+<!-- Clients, marché -->
+<section>
+  <h2>6. Les clients et la Tournée</h2>
+  <p>Cinq cartes Client sont toujours visibles sur la file, de la plus ancienne (à gauche) à la plus récente (à droite). Chaque carte dit le style voulu, le nombre d'unités, ce qu'elle paie par unité et la réputation qu'elle donne.</p>
+  <table>
+    <tr><th>Client</th><th>Unités</th><th>Style</th><th>Paie par unité</th><th>Réputation</th></tr>
+    <tr><td><b>Bar</b> ordinaire (10 cartes)</td><td class="n">1</td><td>n'importe lequel</td><td>prix de base</td><td class="n">1</td></tr>
+    <tr><td><b>Bar</b> à style (12 cartes, 3 par style)</td><td class="n">1</td><td>imposé</td><td>prix de base + 1</td><td class="n">2</td></tr>
+    <tr><td><b>Cave</b> (8 cartes)</td><td class="n">1</td><td>Stout <b>ou</b> Garde, au choix</td><td>prix de base + 3</td><td class="n">3</td></tr>
+    <tr><td><b>Festival</b> (14 cartes, 5 Blonde, 5 IPA, 2 Stout, 2 Garde)</td><td class="n">2</td><td>imposé</td><td>prix de base + 1</td><td class="n">2, <b>+2</b> si livré pendant sa saison</td></tr>
+    <tr><td><b>Commande de la mairie</b> (événement)</td><td class="n">3</td><td>tiré au dé</td><td>prix de base + 2</td><td class="n">4</td></tr>
+  </table>
+  <p>Poser un ouvrier sur la <b>Tournée</b> permet de livrer <b>un</b> client : on donne les jetons (ils retournent à la réserve), on encaisse l'Argent, on avance son pion Brasserie, et on <b>garde la carte</b> devant soi, elle compte pour les objectifs. On retourne aussitôt une nouvelle carte à droite de la file. Avec le <b>Camion</b>, un même ouvrier livre jusqu'à deux clients.</p>
+  <p>Il faut avoir <b>toutes</b> les unités demandées, du même style. Le <b>prix de base</b> est celui de la recette, pas celui de la piste : un client paie pareil que le marché soit saturé ou non. Bonus qui s'ajoutent par unité : <b>+1 Réputation</b> si le style est en demande ; <b>+1 Argent</b> pendant la Fête de la bière et la Fête au village ; Terrasses, Foire aux vins, Grande foire (section 9 et 10). Sous un Critique gastronomique, le <b>premier</b> à livrer une cave gagne <b>3 Réputation</b> de plus.</p>
+  <div class="ex"><b>Exemple.</b> Automne, Stout en demande. Tu livres une cave avec un Stout : 6 + 3 = 9 Argent, 3 + 1 = 4 Réputation. Avec une Garde : 7 + 3 = 10 Argent, 3 Réputation (la Garde n'est pas en demande en automne).</div>
+  <p>Un client <b>réservé</b> (carte Réservation posée dessus) ne peut être livré que par le joueur qui l'a réservé.</p>
+
+  <h2>7. Le Marché aux bières et les prix</h2>
+  <p>Une piste par style, de 1 à 7, avec le <b>prix de base</b> marqué. Le marqueur part de la base et ne monte jamais au-dessus. Poser un ouvrier sur le <b>Marché aux bières</b> permet de vendre autant de jetons qu'on veut, de n'importe quels styles, <b>unité par unité</b> :</p>
+  <ol>
+    <li>On encaisse le prix où est le marqueur, <b>+2</b> si le style est en demande, <b>+1</b> pendant une fête.</li>
+    <li>Le marqueur descend d'une case (plancher 1), <b>pour tout le monde</b>.</li>
+    <li>On passe à l'unité suivante.</li>
+  </ol>
+  <div class="ex"><b>Exemple.</b> Printemps, Blonde en demande, marqueur Blonde à 3. Tu vends 3 Blondes : 3+2, puis 2+2, puis 1+2 = 12 Argent. Le marqueur Blonde est à 1 ; ton voisin qui voulait en vendre touchera 3 par unité jusqu'à la fin de saison, 4 la saison d'après.</div>
+  <p>À chaque fin de saison, chaque marqueur remonte d'une case vers sa base. Le Grand marché et la carte Primeur suspendent la baisse. La <b>vente d'office</b> en fin de saison (au-delà de 6 jetons en stock) suit les mêmes règles, unité par unité, en vendant à chaque fois le style dont le marqueur est le plus haut ; le joueur touche l'argent.</p>
+  <p>La <b>Salle de dégustation</b> vend une unité par saison au <b>prix de base + 1</b>, sans ouvrier et sans toucher au marqueur ; le bonus de demande ne s'applique pas, les fêtes si.</p>
+</section>
+
+<!-- Chantier -->
+<section>
+  <h2>8. Le Chantier : équipements et cartes Développement</h2>
+  <p>Poser un ouvrier sur le Chantier permet <b>une</b> de ces deux choses : acheter un équipement, ou acheter des cartes Développement. Tout est actif dès l'achat, sauf mention.</p>
+  <table>
+    <tr><th>Équipement</th><th>Coût</th><th>Effet</th></tr>
+    <tbody id="equipements"></tbody>
+  </table>
+  <p>Chaque équipement s'achète une fois, sauf le Fermenteur (jusqu'à quatre en tout). On garde la tuile ou on la coche sur son plateau Brasserie.</p>
+  <p><b>Cartes Développement</b> : <b id="devprix"></b> Argent chacune, <b>une ou deux</b> par passage au Chantier, piochées face cachée et gardées en main. Rien n'oblige à les jouer. Quand la pioche est vide, on mélange la défausse.</p>
+
+  <h2>9. Les cartes Développement, une par une</h2>
+  <p>Douze types, deux exemplaires chacun. On en joue <b>au plus une par tour</b>, pendant son propre tour, avant ou après la pose de l'ouvrier, jamais pendant le tour d'un autre. La carte jouée va à la défausse (sauf la Réservation, qui reste sur le client le temps de l'effet).</p>
+  <table>
+    <tr><th>Carte</th><th>Effet</th><th>Précisions</th></tr>
+    <tbody id="devs"></tbody>
+  </table>
+</section>
+
+<!-- Événements -->
+<section>
+  <h2>10. Les événements, saison par saison</h2>
+  <p>Le dé événement se lit dans la colonne de la saison. Une face, un événement : il se passe toujours quelque chose.</p>
+  <table id="evts"></table>
+  <h3>Comment ils s'appliquent</h3>
+  <ul>
+    <li><b>Contamination, Canicule</b> : chaque joueur qui a au moins un brassin en cours retire un jeton d'un de ses brassins, à son choix, avant la pose des ouvriers. <b>Inspection</b> : un jeton par brassin, sans choix.</li>
+    <li><b>Concours régional, Salon des brasseurs</b> : avant la pose, chaque joueur qui a du stock présente <b>une unité</b> d'un style (elle est consommée). Score = réputation du style chez un client, +1 s'il est en demande. Le meilleur score gagne 5 Réputation (8 au Salon), le deuxième 2 (3). À égalité, chacun des ex æquo prend la récompense. Un joueur sans stock ne participe pas.</li>
+    <li><b>Commande de la mairie</b> : on pose la carte Mairie à droite de la file (six cartes cette saison) et on lance un dé pour son style : 1-2 Blonde, 3 IPA, 4 Stout, 5-6 Garde. Elle vit ensuite comme n'importe quel client, et part si elle devient la plus ancienne.</li>
+    <li><b>Douanes</b> : avant la pose, chacun paie 1 Argent par tranche de 3 jetons en stock (0 à 2 jetons : rien).</li>
+    <li><b>Bilan de l'année</b> : avant la pose, chacun gagne 1 Réputation par style différent qu'il a en stock.</li>
+    <li><b>Marché de Noël, Touristes, Fête au village</b> : on retourne deux cartes de plus à droite de la file, sept cette saison. En fin de saison, une seule part, la file reste à six puis revient à cinq la saison suivante.</li>
+    <li><b>Mildiou, Pénurie, Grève</b> : la case est fermée, on ne peut pas y poser d'ouvrier cette saison.</li>
+    <li><b>Brasseur invité</b> : le Stout se brasse sans Touraille cette saison seulement.</li>
+    <li>Les bonus de prix (Fête de la bière, Fête au village, Terrasses, Foire aux vins) et de récolte (Belle levée, Belle récolte) durent toute la saison et s'ajoutent à la météo.</li>
+  </ul>
+</section>
+
+<!-- Objectifs, échanges, fin -->
+<section>
+  <h2>11. Les objectifs secrets</h2>
+  <p>Chacun garde un objectif face cachée depuis la mise en place. Il rapporte ses points au décompte s'il est rempli à ce moment-là. Les cartes Client livrées et les équipements, gardés devant soi, servent de preuve.</p>
+  <table>
+    <tr><th>Objectif</th><th>Pour le remplir</th><th>Points</th></tr>
+    <tbody id="objectifs"></tbody>
+  </table>
+  <p class="note">Les points et les seuils sont ceux de la simulation ; on les ajustera après quelques parties. Noter à table ceux qui semblent trop faciles ou impossibles.</p>
+
+  <h2>12. Les échanges</h2>
+  <p>Pendant son tour, un joueur peut faire <b>une offre</b> : ce qu'il donne contre ce qu'il demande, en Malt, Houblon, bière ou Argent. On négocie à voix haute ; chacun accepte, refuse ou contre-propose, et le proposant conclut avec un seul partenaire, ou retire l'offre. On ne peut pas donner et demander la même chose, ni échanger des cartes Développement, des clients ou des équipements. Les mains de cartes étant cachées, demander « 2 Houblon » à quelqu'un qui n'en a pas est permis : il refusera, c'est tout.</p>
+
+  <h2>13. Fin de saison, fin de partie, décompte</h2>
+  <p>La fin de saison est détaillée en 3.4. La partie se termine à la <b>fin de la saison</b> où un joueur atteint <b>30 de réputation ou plus</b> : on joue la saison jusqu'au bout, fin de saison comprise (vente d'office incluse, son argent compte). Si personne n'y arrive, la partie se termine après l'hiver de l'an 3.</p>
+  <p>Chacun révèle son objectif et remplit sa feuille de marque :</p>
+  <div class="kv">
+    <b>Réputation</b><span>la case de son pion Brasserie.</span>
+    <b>Objectif</b><span>ses points, s'il est rempli.</span>
+    <b>Argent</b><span><b>1 point par 10 Argent</b>, arrondi en dessous.</span>
+  </div>
+  <p>Le total le plus haut gagne. La bière restante, en stock ou dans les fermenteurs, ne vaut rien. Les matières et les cartes en main non plus. En cas d'égalité : le plus riche, puis celui qui a le plus de jetons Bière.</p>
+  <div class="ex"><b>Exemple.</b> Réputation 31, objectif Fournisseur des caves rempli (+4), 47 Argent (+4) : 39 points.</div>
+</section>
+
+<!-- FAQ -->
+<section class="faq">
+  <h2>14. Questions qui reviennent</h2>
+  <div class="cols">
+    <div>
+      <p class="q">On ne joue que deux tours de table par saison ?</p>
+      <p>Non : autant qu'il faut pour poser tous les ouvriers. Avec trois ouvriers chacun, trois tours ; un joueur qui a joué un Saisonnier pose un quatrième ouvrier seul, après les autres.</p>
+      <p class="q">La Grande cuve, c'est une cuve ou toutes ?</p>
+      <p>Il n'y a qu'une cuve par brasserie, qui alimente tous les fermenteurs. Après l'achat, tous les brassins font 3 unités.</p>
+      <p class="q">Un équipement acheté est actif tout de suite ?</p>
+      <p>Oui, dans le même tour. Les fermenteurs supplémentaires sont vides à l'achat ; la Salle peut servir dès ce tour si on a du stock.</p>
+      <p class="q">La limite de 6 en stock, c'est avant ou après que les brassins sortent ?</p>
+      <p>Avant. On vend le surplus, puis on fait glisser les brassins. On peut donc entamer une saison à plus de 6.</p>
+      <p class="q">Vendre d'office, on jette les jetons ?</p>
+      <p>Non, on les vend vraiment, unité par unité, au prix du marché, en commençant par le style le mieux coté, et le marqueur descend. On encaisse.</p>
+      <p class="q">Quand est-ce qu'on remplit la file des clients ?</p>
+      <p>Tout de suite après chaque livraison, et en fin de saison après le départ du plus ancien. La file est toujours pleine pendant la saison.</p>
+      <p class="q">Les prix de base changent ?</p>
+      <p>Jamais. Seul le marqueur bouge : il descend quand on vend au Marché, remonte d'une case par saison, et ne dépasse pas la base. Les clients paient toujours le prix de base plus leur bonus.</p>
+      <p class="q">Que fait le stock en fin de partie ?</p>
+      <p>Rien, sauf la vente d'office de la dernière fin de saison et le départage.</p>
+    </div>
+    <div>
+      <p class="q">Je peux brasser deux fois dans le même tour ?</p>
+      <p>Oui, si tu as les matières et deux fermenteurs libres. Et aussi brasser, poser un ouvrier qui récolte, puis brasser encore avec la récolte.</p>
+      <p class="q">Je peux jouer une carte Développement pendant le tour d'un autre ?</p>
+      <p>Non. Une par tour, pendant ton tour. La Levure sauvage fait choisir les autres, mais c'est toi qui la joues à ton tour.</p>
+      <p class="q">Une Levure sauvage sur un joueur sans brassin en cours ?</p>
+      <p>Il ne perd rien. Même chose pour le Contrôle sur quelqu'un qui a moins de 3 jetons en stock : il ne paie rien.</p>
+      <p class="q">Le Rachat, on peut refuser ?</p>
+      <p>Non. Le joueur visé reçoit le prix de base du style et donne le jeton.</p>
+      <p class="q">Un client réservé part en fin de saison ?</p>
+      <p>S'il est le plus ancien, oui, et la réservation part avec lui à la défausse.</p>
+      <p class="q">La Commande de la mairie, c'est quel style ?</p>
+      <p>Tiré au dé quand l'événement sort : 1-2 Blonde, 3 IPA, 4 Stout, 5-6 Garde. Trois unités du même style, prix de base + 2, 4 Réputation.</p>
+      <p class="q">Deux joueurs à 30 la même saison ?</p>
+      <p>La partie s'arrête quand même à la fin de cette saison ; le décompte départage.</p>
+      <p class="q">On a oublié le Bilan de l'année ou les Douanes avant de poser ?</p>
+      <p>On l'applique dès qu'on s'en aperçoit, avec le stock du moment. Et on le note pour la prochaine fois.</p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:6mm">Après la partie : noter la durée, l'Argent de chacun à la fin, les objectifs tentés et réussis, les cartes Développement qui ont servi à quelque chose et celles qui sont restées en main. C'est ce qui permet de régler la version suivante.</p>
+</section>
+
+<script type="module">
+import * as D from '../../client/dessins.js';
+import { STYLES, RECETTES, SAISONS, DEMANDE, EVENEMENTS, EVT, OBJECTIFS, AMELIORATIONS, DEVELOPPEMENTS, DEV_PRIX } from '../../moteur/index.js';
+const SN = { blonde: 'Blonde', ipa: 'IPA', stout: 'Stout', garde: 'Bière de garde' };
+const SAI = ['Printemps', 'Été', 'Automne', 'Hiver'];
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = (s) => document.querySelector(s);
+
+$('#couv').innerHTML = `<svg viewBox="0 0 300 200">${D.defs('cv')}<rect width="300" height="200" rx="14" fill="${D.C.creme2}" stroke="${D.C.encre}" stroke-width="2"/>${['chantier', 'champA', 'houbA', 'tournee'].map((c, k) => `<g transform="translate(${8 + k * 72},36) scale(.27)"><clipPath id="cv${k}"><rect width="258" height="128" rx="14"/></clipPath><g clip-path="url(#cv${k})">${D.artCase(c, 258)}</g><rect width="258" height="128" rx="14" fill="none" stroke="${D.C.encre}" stroke-width="4"/></g>`).join('')}<g transform="translate(40,120)">${D.sacSvg()}</g><g transform="translate(90,118)">${D.coneSvg()}</g><g transform="translate(150,116)">${D.piecesSvg()}</g><g transform="translate(230,112)">${D.de(6, '#f6eadb', D.C.encre, 40, -6)}</g></svg>`;
+// les svg inline de dessins.js ont leur propre viewBox : on les laisse se dimensionner
+document.querySelectorAll('#couv svg svg').forEach((s) => { s.setAttribute('width', 44); s.setAttribute('height', 44); });
+
+$('#recettes').innerHTML = STYLES.map((st) => { const r = RECETTES[st]; return `<tr><td><span class="pastille" style="background:${D.STYLE_COL[st]}"></span><b>${SN[st]}</b></td><td class="n">${r.malt}</td><td class="n">${r.houb}</td><td>${r.ferm} saison${r.ferm > 1 ? 's' : ''}</td><td class="n">${r.prix}</td><td class="n">${r.rep}</td><td>${r.exige ? AMELIORATIONS[r.exige].nom : '–'}</td></tr>`; }).join('');
+$('#equipements').innerHTML = Object.entries(AMELIORATIONS).map(([u, d]) => `<tr><td><b>${esc(d.nom)}</b></td><td class="n">${d.cout}</td><td>${esc(d.txt)}${u === 'camion' ? ' Les deux livraisons sont indépendantes : deux clients différents, chacun avec ses propres jetons.' : u === 'salle' ? ' Sans toucher au marqueur de prix ; le bonus de demande ne s’applique pas.' : u === 'ferm' ? ' On ouvre la ligne suivante du plateau Brasserie.' : ''}</td></tr>`).join('');
+$('#devprix').textContent = DEV_PRIX;
+const PRECIS = {
+  monopole: 'Un adversaire sans carte du type annoncé ne donne rien. Les mains sont cachées : on annonce à l’aveugle.',
+  rachat: 'Le joueur visé ne peut pas refuser. Il faut avoir l’Argent ; le jeton va dans ton stock.',
+  controle: '0 à 2 jetons : rien ; 3 à 5 : 1 ; 6 et plus : 2. Un adversaire sans Argent ne paie pas ce qu’il n’a pas.',
+  levureSauvage: 'Comme une Contamination, mais toi tu ne perds rien. Un adversaire sans brassin en cours n’est pas touché.',
+  reservation: 'La carte reste posée sur le client jusqu’à la fin de la saison suivante, ou part avec lui s’il quitte la file. Un client réservé ne peut pas l’être deux fois.',
+  levureVive: 'Un brassin « prête dans 1 » sort au stock tout de suite et libère le fermenteur.',
+  saisonnier: 'L’ouvrier supplémentaire est posé après les autres, quand le tour revient à toi. Il repart en fin de saison.',
+  primeur: 'La prochaine fois que tu poses un ouvrier au Marché aux bières, aucun marqueur ne descend, quel que soit le nombre d’unités vendues.',
+  coupDeMain: 'Il faut quand même les matières, un fermenteur libre et la Touraille pour le Stout. La Grande cuve ne s’ajoute pas : 3 unités, point.',
+  fournisseur: 'Même si le Marché aux matières est occupé ou fermé par la Pénurie. Pas d’ouvrier.',
+  boucheAOreille: 'Deux cases sur la piste, tout de suite.',
+  grandeFoire: 'Vaut pour toutes tes livraisons jusqu’à la fin de la saison, Tournée et Camion compris.',
+};
+$('#devs').innerHTML = Object.entries(DEVELOPPEMENTS).map(([k, d]) => `<tr><td><b>${esc(d.nom)}</b></td><td>${esc(d.txt)}</td><td><small>${esc(PRECIS[k] ?? '')}</small></td></tr>`).join('');
+$('#evts').innerHTML = `<tr><th>Dé</th>${SAISONS.map((n, k) => `<th><span class="pastille" style="background:${D.SAISON_COL[k]}"></span>${SAI[k]}<br><small>en demande : ${DEMANDE[n].map((st) => SN[st]).join(', ')}</small></th>`).join('')}</tr>` +
+  [1, 2, 3, 4, 5, 6].map((f) => `<tr><td class="n">${f}</td>${SAISONS.map((n) => { const e = EVT[EVENEMENTS[n][f]]; return `<td><b>${esc(e.nom)}</b><br><small>${esc(e.txt)}</small></td>`; }).join('')}</tr>`).join('');
+$('#objectifs').innerHTML = Object.values(OBJECTIFS).map((o) => `<tr><td><b>${esc(o.nom)}</b></td><td>${esc(o.txt)}</td><td class="n">${o.pts}</td></tr>`).join('');
+
+await document.fonts.ready;
+window.pret = true;
+</script>
+</body>
+</html>
